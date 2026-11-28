@@ -709,16 +709,32 @@
 
         return {
             fillColor: color,
-            weight: 2,
-            opacity: 0.9,
-            color: '#0a0e14',
+            weight: 2.5,
+            opacity: 0.95,
+            color: '#00e5ff',
             dashArray: (p.status === 'Disputed' || p.status === 'Tampered') ? '4, 4' : '',
-            fillOpacity: 0.7
+            fillOpacity: 0.22
         };
     }
 
+    let cornerMarkersLayer = L.layerGroup().addTo(map);
+
     function onEachParcel(feature, layer) {
         const p = feature.properties;
+        // Draw glowing corner vertex points on each field corner
+        if (feature.geometry && feature.geometry.type === 'Polygon' && feature.geometry.coordinates[0]) {
+            const ring = feature.geometry.coordinates[0];
+            ring.slice(0, -1).forEach(coord => {
+                L.circleMarker([coord[1], coord[0]], {
+                    radius: 4.5,
+                    color: '#ffffff',
+                    weight: 1.5,
+                    fillColor: '#00e5ff',
+                    fillOpacity: 1,
+                    interactive: false
+                }).addTo(cornerMarkersLayer);
+            });
+        }
         layer.bindTooltip(`<strong>Khasra: ${p.khasra_no}</strong><br>${p.owner_name}`, {
             direction: 'center',
             className: 'badge bg-dark border border-secondary text-info p-1'
