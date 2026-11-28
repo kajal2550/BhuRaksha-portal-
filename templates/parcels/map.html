@@ -98,11 +98,17 @@
 
             <div class="vr" style="height:32px; border-color:#e2e8f0;"></div>
 
-            <!-- Action Buttons -->
+            <!-- Action Buttons — Draw Plot only for Admin -->
             <div class="d-flex gap-2 ms-auto">
+                {% if user.is_superuser %}
                 <button class="btn btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#drawHelpModal" style="background:#0f766e; color:#fff; border:none; border-radius:8px; font-size:0.82rem; font-weight:600; padding:6px 14px; white-space:nowrap;">
                     <i class="bi bi-pencil-square"></i> Draw Plot
                 </button>
+                {% else %}
+                <span class="d-flex align-items-center gap-1" title="Only Revenue Officers can register new parcels" style="background:#f1f5f9; color:#94a3b8; border:1px solid #e2e8f0; border-radius:8px; font-size:0.82rem; font-weight:600; padding:6px 14px; white-space:nowrap; cursor:not-allowed;">
+                    <i class="bi bi-lock-fill"></i> Click Plot to View Details
+                </span>
+                {% endif %}
                 <a href="{% url 'export_qgis_geojson' %}" class="btn btn-sm d-flex align-items-center gap-1" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; border-radius:8px; font-size:0.82rem; font-weight:600; padding:6px 14px; white-space:nowrap;">
                     <i class="bi bi-download"></i> QGIS Export
                 </a>
@@ -244,9 +250,15 @@
                         </div>
                         <div class="p-2" style="background:#fff;">
                             <div class="d-grid gap-2">
+                                {% if user.is_superuser %}
                                 <button class="btn btn-sm text-start d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#drawHelpModal" style="background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; border-radius:8px; font-size:0.82rem;">
                                     <i class="bi bi-pencil-square"></i> Draw New Land Parcel
                                 </button>
+                                {% else %}
+                                <div class="d-flex align-items-center gap-2 px-2 py-1 rounded-2" style="background:#fef9c3; border:1px solid #fde68a; color:#92400e; font-size:0.78rem;">
+                                    <i class="bi bi-info-circle-fill"></i> Click any plot on map to view land records
+                                </div>
+                                {% endif %}
                                 <a href="{% url 'export_qgis_geojson' %}" class="btn btn-sm text-start d-flex align-items-center gap-2" style="background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; border-radius:8px; font-size:0.82rem;">
                                     <i class="bi bi-download"></i> Export GeoJSON for QGIS
                                 </a>
