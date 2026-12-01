@@ -1306,7 +1306,6 @@
         ]);
 
         if (districtNames.length === 0) {
-            showParcelToast(stateName, 'No districts configured yet for this state');
             return;
         }
 
@@ -1332,7 +1331,6 @@
 
         const villages = district.villages || [];
         if (villages.length === 0) {
-            showParcelToast(districtName, 'No villages configured yet for this district');
             return;
         }
 
