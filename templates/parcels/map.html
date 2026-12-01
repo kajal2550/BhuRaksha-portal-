@@ -982,19 +982,21 @@
     document.getElementById('filterStatus').addEventListener('change', loadParcels);
 
     function triggerClearAllPlots() {
-        if (!confirm('Delete all registered plots from the map and database?')) return;
-        fetch('/api/parcels/clear/', { method: 'POST' })
-            .then(res => res.json())
-            .then(data => {
-                if (data.status === 'success') {
-                    geojsonLayerGroup.clearLayers();
-                    registeredPinLayerGroup.clearLayers();
-                    clearDrillDown();
-                    loadParcels();
-                    showParcelToast('Cleared!', 'All registered plots have been deleted');
-                }
-            })
-            .catch(() => showParcelToast('Error', 'Could not clear plots'));
+        drawnItems.clearLayers();
+        document.getElementById('parcelToastContainer').innerHTML = '';
+        if (currentSelectedLayer) {
+            geojsonLayerGroup.resetStyle(currentSelectedLayer);
+            currentSelectedLayer = null;
+        }
+        currentSelectedParcelId = null;
+        document.getElementById('inspectorTabsContainer').classList.add('d-none');
+        document.getElementById('inspectorEmptyState').classList.remove('d-none');
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterVillage').value = '';
+        document.getElementById('filterStatus').value = '';
+        clearDrillDown();
+        map.flyTo([22.5937, 78.9629], 5, { duration: 0.7 });
+        loadParcels();
     }
 
     // Add Clear button inside the map's Layer Control box
