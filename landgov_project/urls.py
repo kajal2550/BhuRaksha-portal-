@@ -108,6 +108,7 @@ urlpatterns = [
 
     # REST API v1 Endpoints
     path('api/v1/parcels/', parcel_views.parcel_geojson_list_api, name='api_parcels'),
+    path('api/v1/state-owner/', interactive_views.api_state_wise_owner, name='api_state_wise_owner'),
     path('api/v1/parcels/<str:parcel_id>/', parcel_views.parcel_detail_api, name='api_parcel_detail'),
 ]
 

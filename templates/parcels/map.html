@@ -429,9 +429,8 @@
             <option value="Gurpreet Singh Gill">Gurpreet Singh Gill</option>
             <option value="Harjinder Kaur">Harjinder Kaur</option>
             <option value="Ramesh Kumar Verma">Ramesh Kumar Verma</option>
-            <option value="Sukhdev Singh">Sukhdev Singh</option>
-            <option value="Balwinder Kaur">Balwinder Kaur</option>
-            <option value="Kajal">Kajal</option>
+            <option value="Sukhdev Singh Dhillon">Sukhdev Singh Dhillon</option>
+            <option value="Balwinder Kaur Sidhu">Balwinder Kaur Sidhu</option>
           </select>
         </div>
       </div>
@@ -565,42 +564,54 @@
         }
     }
 
-    function openMarkedPlotDetails(drawnGeojson, drawnLayer) {
-        const pool = (allParcelsCache && allParcelsCache.length > 0) ? allParcelsCache : masterParcelsPool;
-        const finishWithPool = (items) => {
-            if (!items || items.length === 0) return;
-            // Pick a deterministic parcel based on drawn coordinates
-            let seedLat = 31.4, seedLng = 75.7;
-            if (drawnLayer && drawnLayer.getBounds) {
-                const c = drawnLayer.getBounds().getCenter();
-                seedLat = c.lat; seedLng = c.lng;
-            } else if (drawnLayer && drawnLayer.getLatLng) {
-                const c = drawnLayer.getLatLng();
-                seedLat = c.lat; seedLng = c.lng;
-            }
-            const idx = Math.abs(Math.round((seedLat * 1000 + seedLng * 1000))) % items.length;
-            const base = items[idx];
-            const areaHa = calcGeoAreaHa(drawnGeojson);
-            const matched = JSON.parse(JSON.stringify(base));
-            if (areaHa) {
-                matched.properties.area_ha = areaHa;
-                matched.properties.area_acres = +(areaHa * 2.47105).toFixed(2);
-            }
-            selectParcelOnMap(matched, null);
-            const dossierEl = document.getElementById('inspectorTabsContainer');
-            if (dossierEl) dossierEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        };
+    const usedMarkedOwnerNames = new Set();
 
-        if (pool && pool.length > 0) {
-            finishWithPool(pool);
-        } else {
-            fetch('/api/v1/parcels/')
-                .then(res => res.json())
-                .then(data => {
-                    masterParcelsPool = data.features || [];
-                    finishWithPool(masterParcelsPool);
-                });
+    function openMarkedPlotDetails(drawnGeojson, drawnLayer) {
+        let seedLat = 31.4, seedLng = 75.7;
+        if (drawnLayer && drawnLayer.getBounds) {
+            const c = drawnLayer.getBounds().getCenter();
+            seedLat = c.lat; seedLng = c.lng;
+        } else if (drawnLayer && drawnLayer.getLatLng) {
+            const c = drawnLayer.getLatLng();
+            seedLat = c.lat; seedLng = c.lng;
         }
+
+        const activeState = currentDrillState || document.getElementById('filterVillage').value || '';
+        const excludeParam = Array.from(usedMarkedOwnerNames).join('||');
+        const url = `/api/v1/state-owner/?state=${encodeURIComponent(activeState)}&lat=${seedLat}&lng=${seedLng}&exclude=${encodeURIComponent(excludeParam)}`;
+
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                if (data.owner_name) {
+                    usedMarkedOwnerNames.add(data.owner_name);
+                }
+                const areaHa = calcGeoAreaHa(drawnGeojson) || 1.85;
+                const areaAc = +(areaHa * 2.47105).toFixed(2);
+                const feature = {
+                    type: 'Feature',
+                    geometry: drawnGeojson.geometry,
+                    properties: {
+                        id: data.id,
+                        parcel_id: data.parcel_id,
+                        khasra_no: data.khasra_no,
+                        area_ha: areaHa,
+                        area_acres: areaAc,
+                        land_use_type: data.land_use_type || 'Irrigated Agri',
+                        soil_type: data.soil_type || 'Alluvial Loam',
+                        irrigation_source: data.irrigation_source || 'Canal & Tubewell',
+                        status: data.status || 'Verified',
+                        fingerprint: data.fingerprint || '',
+                        owner_name: data.owner_name,
+                        masked_aadhaar: data.masked_aadhaar || 'XXXX-XXXX-4219',
+                        crop: data.crop || 'Wheat (PBW-725)'
+                    }
+                };
+                selectParcelOnMap(feature, null);
+                const dossierEl = document.getElementById('inspectorTabsContainer');
+                if (dossierEl) dossierEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            })
+            .catch(err => console.error('State-wise owner lookup error:', err));
     }
 
     map.on(L.Draw.Event.CREATED, function (event) {

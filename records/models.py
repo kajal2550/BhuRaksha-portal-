@@ -104,3 +104,20 @@ class SchemeEligibility(models.Model):
 
     class Meta:
         unique_together = ('parcel', 'scheme')
+
+
+class StateFarmer(models.Model):
+    """State-wise unique farmer & owner registry for GIS cadastre lookup."""
+    state = models.CharField(max_length=100, db_index=True)
+    name = models.CharField(max_length=150, unique=True)
+    masked_aadhaar = models.CharField(max_length=30, default='XXXX-XXXX-4219')
+    crop = models.CharField(max_length=100, default='Wheat (PBW-725)')
+    soil_type = models.CharField(max_length=60, default='Alluvial Loam')
+    irrigation_source = models.CharField(max_length=100, default='Canal & Tubewell')
+    land_use_type = models.CharField(max_length=50, default='Irrigated Agri')
+
+    class Meta:
+        ordering = ['state', 'name']
+
+    def __str__(self):
+        return f"{self.name} ({self.state})"
