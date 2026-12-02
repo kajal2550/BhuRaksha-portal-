@@ -1,8 +1,9 @@
 # 🌾 BhuRaksha (भू-रक्षा)
 ### **An Integrated GIS-Based Digital Public Infrastructure (DPI) for Land Governance & Tamper-Proof Cadastral Title Management**
 
-[![Django Version](https://img.shields.io/badge/Django-6.1-092E20?style=for-the-badge&logo=django)](https://www.djangoproject.com/)
+[![Django Version](https://img.shields.io/badge/Django-4.2-092E20?style=for-the-badge&logo=django)](https://www.djangoproject.com/)
 [![Python Version](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python)](https://www.python.org/)
+[![MySQL](https://img.shields.io/badge/Database-MySQL%20%2F%20MariaDB-4479A1?style=for-the-badge&logo=mysql)](https://www.mysql.com/)
 [![GIS Engine](https://img.shields.io/badge/GIS-Leaflet.js%20%7C%20Shapely-199900?style=for-the-badge&logo=leaflet)](https://leafletjs.com/)
 [![Security](https://img.shields.io/badge/Cryptography-SHA--256%20%7C%20Fernet%20AES--128-red?style=for-the-badge&logo=security)](https://cryptography.io/)
 [![Standard](https://img.shields.io/badge/Standard-EPSG%3A4326%20WGS84-blue?style=for-the-badge)](https://epsg.io/4326)
@@ -65,7 +66,7 @@ In traditional land revenue administrations across India, cadastral maps (*Aks S
                                │ HTTP / GeoJSON REST API
 ┌──────────────────────────────▼──────────────────────────────┐
 │                    Application / API Layer                  │
-│       Python 3.13 • Django 6.1 • Django REST Framework      │
+│       Python 3.13 • Django 4.2 • Django REST Framework      │
 │  drf-spectacular (OpenAPI 3.0) • django-otp (TOTP 2FA)      │
 └──────────────────────────────┬──────────────────────────────┘
                                │
@@ -78,8 +79,59 @@ In traditional land revenue administrations across India, cadastral maps (*Aks S
                                │
 ┌──────────────────────────────▼──────────────────────────────┐
 │                       Data Storage                          │
-│     SQLite (Development) / PostgreSQL + PostGIS Ready       │
+│         MySQL / MariaDB (bhuraksha DB via PyMySQL)          │
 └─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 📁 Project Structure
+
+```text
+CA-3 PROJECT/
+├── landgov_project/          # Core Django project configuration
+│   ├── __init__.py           # PyMySQL MySQLdb driver initialization
+│   ├── settings.py           # MySQL DB config (bhuraksha), security & app settings
+│   ├── urls.py               # Central URL routing (53 routes)
+│   ├── wsgi.py / asgi.py     # Server entry points
+│
+├── accounts/                 # Authentication, RBAC, MFA & User Profiles
+│   ├── models.py             # UserProfile, LoginHistory
+│   └── views.py              # Login, Register, Admin & Farmer Dashboards
+│
+├── parcels/                  # Core Web GIS Cadastre & Land Parcel Engine
+│   ├── models.py             # Village, Parcel (ULPIN, GeoJSON, SHA-256 fingerprint)
+│   ├── views.py              # GIS Map, Parcel Dossier (RoR), Public Verification
+│   └── interactive_views.py  # State-wise owner lookup API, Draw & RoR PDF export
+│
+├── records/                  # Ownership, Crops, Schemes & State Farmer Registry
+│   ├── models.py             # Owner, OwnershipRecord, CropRecord, Scheme, StateFarmer
+│   └── views.py              # Owners Registry, Crop Hub, PM-KISAN Schemes
+│
+├── mutations/                # Land Transfer & Mutation Docket Workflow
+│   ├── models.py             # Mutation, MutationStepComment, Document
+│   └── views.py              # Mutation filing & multi-step verification
+│
+├── disputes/                 # Land Dispute Resolution Docket
+│   ├── models.py             # Dispute
+│   └── views.py              # Dispute filing, tracking & resolution
+│
+├── security/                 # SOC Dashboard, Audit Chain & Tamper Detection
+│   ├── models.py             # AuditLog, SecurityAlert, IntegrityReport, Notification, APIToken
+│   ├── crypto_utils.py       # Fernet AES-128 PII encryption & masking
+│   └── integrity_service.py  # Hash-chain verification & SOC logging
+│
+├── analytics/                # Land Governance Analytics & Decision Support
+├── core/                     # Home, Fraud Simulator, Farmer e-KYC, Valuation & Weather
+├── templates/                # 43 HTML templates (Govt RoR, GIS Map, Dashboards, etc.)
+├── static/                   # CSS, JS, and GIS hero assets
+│   ├── css/reference_ui.css  # Clean enterprise light theme styling
+│   └── images/hero_gis_bg.jpg# Custom aerial GIS farmland banner
+│
+├── manage.py                 # Django CLI entry point
+├── requirements.txt          # Python dependencies (Django, PyMySQL, Shapely, etc.)
+├── data_backup.json          # Exported fixture backup (231 records)
+└── README.md                 # Project documentation
 ```
 
 ---
